@@ -9,6 +9,8 @@ remappings = [
     "forge-std/=lib/forge-std/src/",
 ]
 gas_reports = ["*"]
+# Let tests read the shared signer vectors (read-only, this folder only).
+fs_permissions = [{ access = "read", path = "./test/vectors" }]
 
 [profile.default.fuzz]
 runs = 256
