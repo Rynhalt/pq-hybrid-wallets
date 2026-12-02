@@ -43,16 +43,23 @@ Every tx passed to `ctx.record(step, actor, tx_hash)` becomes a row:
 
 ## Scenarios
 
-| Name | Wallet | Status |
-| --- | --- | --- |
-| `qday_baseline` | Baseline | done: stolen ECDSA key drains the wallet |
-| `qday_hybrid` | Hybrid | done: ECDSA-only attacker and Lamport replay both rejected |
-| `race_baseline` | Baseline | done: same-block race, higher tip wins (ordering template) |
-| `qday_recovery` | Recovery | TODO: attacker withdraws with ECDSA vs owner freezes/recovers with Lamport key; race the two |
-| `qday_timedelay` | TimeDelay | TODO: attacker queues a withdrawal, owner cancels with Lamport key before the delay; race cancel vs execute at the deadline |
-| `migration_pre_qday` | EOA → wallet | TODO: move funds from an EOA into a protected wallet before Q-day |
-| `migration_post_qday` | EOA → wallet | TODO: same after Q-day; attacker front-runs the migration tx |
-| `gas_comparison` | all | TODO: same withdrawal on every wallet, one row each, for the report table |
+Grouped by the test parts in our timeline (mapped from the proposal's Experiments section).
+Run a whole part with e.g. `python3 -m harness.run partA`.
+
+| Part | Name | Wallet | Status |
+| --- | --- | --- | --- |
+| A basic | `partA_baseline` | Baseline | done: two withdrawals, nonce advances |
+| A basic | `partA_hybrid` | Hybrid | done: two ECDSA+Lamport withdrawals, key rotates 0→1→2, signer refuses reuse (A7) |
+| A basic | `partA_recovery` | Recovery | done: ECDSA withdraw uses no PQ key, freeze, withdraw refused (`WalletFrozen`), recover sweeps all |
+| A basic | `partA_timedelay` | TimeDelay | done: execute refused before delay (`TooEarly`), executes after; cancel in window; cancelAll |
+| B/C attack | `qday_baseline` | Baseline | done: stolen ECDSA key drains the wallet |
+| B/C attack | `qday_hybrid` | Hybrid | done: ECDSA-only attacker and Lamport replay both rejected |
+| B/C attack | `race_baseline` | Baseline | done: same-block race, higher tip wins (ordering template) |
+| B/C attack | recovery / time-delay Q-day | Recovery, TimeDelay | TODO: attacker withdraw vs owner freeze/recover race; attacker request vs owner cancel, before and after the deadline |
+| B/C attack | PQ-key-only / both keys | all | TODO: attacker holds only the recovery key, or both keys |
+| B/C attack | replay / modified / invalid / reused key | all | TODO (hybrid replay done) |
+| D migration | before Q-day / after Q-day / pre-registration | EOA → wallet | TODO: needs Marcus + Asya's migration scripts |
+| E cost | gas, tx size, signature size, signing time | all | partly: every row already records `gasUsed`; summary table TODO |
 
 ## Adding a scenario
 

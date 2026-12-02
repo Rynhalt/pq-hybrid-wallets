@@ -88,6 +88,24 @@ class Context:
         seed = b"harness attacker seed, test only"
         return KeyStore(seed, Path(self._tmp.name) / f"{self.sc.name}-attacker.json")
 
+    @property
+    def safe_address(self) -> str:
+        """A fresh, empty address the owner recovers funds to (Anvil account 5)."""
+        return Account.anvil(5).address
+
+    @staticmethod
+    def commit(ks: KeyStore, index: int) -> str:
+        """Commitment of Lamport key `index`, as a 0x hex string."""
+        return "0x" + ks.keypair(index).commitment.hex()
+
+    @staticmethod
+    def pq_sign(ks: KeyStore, index: int, digest: str) -> tuple[str, str]:
+        """Sign a 0x digest with Lamport key `index` (marks it used first).
+        Returns (signature, public key) formatted as cast arguments."""
+        from ..contracts import arr, arr2
+        sig = ks.sign(index, bytes.fromhex(digest[2:]))
+        return arr(sig), arr2(ks.keypair(index).public)
+
     def record(self, step: str, actor: str, tx_hash: str, note: str = "") -> Row:
         return self.rec.tx(self.chain, self.sc.name, self.sc.wallet, step, actor, tx_hash, note)
 
@@ -97,4 +115,4 @@ class Context:
 
 
 # Register scenarios (import order = run order).
-from . import qday_baseline, qday_hybrid, race_baseline  # noqa: E402,F401
+from . import part_a, qday_baseline, qday_hybrid, race_baseline  # noqa: E402,F401

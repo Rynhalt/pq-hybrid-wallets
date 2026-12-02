@@ -191,7 +191,9 @@ class Chain:
 
 # Custom error selectors used by the wallets, so results show readable names.
 _ERRORS: dict[str, str] = {}
-for _sig in ["BadSignature()", "BadPQSignature()", "BadNextCommitment()", "SendFailed()"]:
+for _sig in ["BadSignature()", "BadPQSignature()", "BadNextCommitment()", "SendFailed()",
+             "WalletFrozen()", "ZeroDelay()", "UnknownRequest()", "AlreadyFinalized()",
+             "TooEarly()", "WindowClosed()"]:
     _ERRORS[cast("sig", _sig)[2:]] = _sig.removesuffix("()")
 
 

@@ -3,6 +3,7 @@
 From the repo root:
     python3 -m harness.run              # all scenarios
     python3 -m harness.run qday_hybrid  # just one
+    python3 -m harness.run partA        # every partA_* scenario
     python3 -m harness.run --list
 """
 
@@ -30,11 +31,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{s.name:16} {s.wallet:10} {s.description}")
         return 0
 
-    unknown = [n for n in args.names if n not in REGISTRY]
-    if unknown:
-        print(f"unknown scenario(s): {', '.join(unknown)}  (try --list)")
-        return 2
-    selected = [REGISTRY[n] for n in args.names] if args.names else list(REGISTRY.values())
+    # A name selects that scenario, or every scenario starting with "<name>_"
+    # (e.g. `partA` runs partA_baseline, partA_hybrid, ...).
+    selected = []
+    for n in args.names:
+        hits = [s for s in REGISTRY.values() if s.name == n or s.name.startswith(n + "_")]
+        if not hits:
+            print(f"unknown scenario: {n}  (try --list)")
+            return 2
+        selected += [s for s in hits if s not in selected]
+    selected = selected or list(REGISTRY.values())
 
     if not args.no_build:
         build()
