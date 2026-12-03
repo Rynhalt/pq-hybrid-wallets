@@ -3,7 +3,7 @@ pragma solidity ^0.8.20;
 
 contract LamportVerifier {
     //verification function
-    function verify(bytes32 digest, bytes32[256] memory signature, bytes32[2][256] memory publicKey) public pure returns (bool){
+    function verify(bytes32 digest, bytes32[256] calldata signature, bytes32[2][256] calldata publicKey) public pure returns (bool){
         
         //go through all 256 bits
         for (uint256 i = 0; i < 256; i++) {
@@ -22,12 +22,12 @@ contract LamportVerifier {
     }
 
     //to compute the commitment
-    function computeCommitment(bytes32[2][256] memory publicKey) public pure returns (bytes32){
+    function computeCommitment(bytes32[2][256] calldata publicKey) public pure returns (bytes32){
         return sha256(abi.encode(publicKey));
     }
 
     //verification function with commitments
-    function verifyWithCommitment(bytes32 digest, bytes32[256] memory signature, bytes32[2][256] memory publicKey, bytes32 expectedCommit) public pure returns (bool){
+    function verifyWithCommitment(bytes32 digest, bytes32[256] calldata signature, bytes32[2][256] calldata publicKey, bytes32 expectedCommit) public pure returns (bool){
         
         if (computeCommitment(publicKey) != expectedCommit) {
             return false;
