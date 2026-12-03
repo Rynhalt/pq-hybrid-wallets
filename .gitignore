@@ -18,3 +18,6 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Harness run outputs
+harness/results/
