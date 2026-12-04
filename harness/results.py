@@ -37,9 +37,24 @@ class Row:
 
 
 @dataclass
+class Outcome:
+    """One row per attack scenario: what the attacker held and what happened."""
+    run_id: str
+    scenario: str
+    wallet: str
+    attacker_has: str  # "ECDSA" | "PQ" | "ECDSA+PQ"
+    stolen_eth: float
+    kept_eth: float  # still with the owner (wallet or owner's safe address)
+    owner_control: str  # e.g. "kept", "lost", "regained: 1 PQ tx in delay window"
+    expected: str  # "safe" or "theft" (a design weakness we expect to show)
+    note: str = ""
+
+
+@dataclass
 class Recorder:
     run_id: str = field(default_factory=lambda: time.strftime("%Y%m%d-%H%M%S"))
     rows: list[Row] = field(default_factory=list)
+    outcomes: list[Outcome] = field(default_factory=list)
 
     def tx(self, chain: Chain, scenario: str, wallet: str, step: str, actor: str,
            tx_hash: str, note: str = "") -> Row:
@@ -56,11 +71,18 @@ class Recorder:
         return row
 
     def save(self) -> Path:
+        """Write <run>.csv (one row per tx) and, if any, <run>-outcomes.csv."""
         RESULTS_DIR.mkdir(exist_ok=True)
         path = RESULTS_DIR / f"{self.run_id}.csv"
-        with path.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(Row.__dataclass_fields__))
-            w.writeheader()
-            for row in self.rows:
-                w.writerow(asdict(row))
+        _write(path, Row, self.rows)
+        if self.outcomes:
+            _write(RESULTS_DIR / f"{self.run_id}-outcomes.csv", Outcome, self.outcomes)
         return path
+
+
+def _write(path: Path, cls, items) -> None:
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(cls.__dataclass_fields__))
+        w.writeheader()
+        for item in items:
+            w.writerow(asdict(item))

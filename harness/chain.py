@@ -195,8 +195,9 @@ class Chain:
 _ERRORS: dict[str, str] = {}
 for _sig in ["BadSignature()", "BadPQSignature()", "BadNextCommitment()", "SendFailed()",
              "WalletFrozen()", "ZeroDelay()", "UnknownRequest()", "AlreadyFinalized()",
-             "TooEarly()", "WindowClosed()"]:
-    _ERRORS[cast("sig", _sig)[2:]] = _sig.removesuffix("()")
+             "TooEarly()", "WindowClosed()", "ECDSAInvalidSignature()",
+             "ECDSAInvalidSignatureLength(uint256)", "ECDSAInvalidSignatureS(bytes32)"]:
+    _ERRORS[cast("sig", _sig)[2:]] = _sig.split("(")[0]
 
 
 def _free_port() -> int:

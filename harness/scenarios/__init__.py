@@ -88,6 +88,23 @@ class Context:
         seed = b"harness attacker seed, test only"
         return KeyStore(seed, Path(self._tmp.name) / f"{self.sc.name}-attacker.json")
 
+    def owner_pq_copy(self) -> KeyStore:
+        """Attacker's stolen copy of the owner's Lamport seed (own used-key file)."""
+        seed = b"harness owner seed, test only!!!"
+        return KeyStore(seed, Path(self._tmp.name) / f"{self.sc.name}-stolen.json")
+
+    def fresh_pq(self, who: str) -> KeyStore:
+        """A brand-new Lamport seed nobody else has (e.g. owner rotating away from a leak)."""
+        seed = f"harness fresh seed {who}".encode().ljust(32, b".")
+        return KeyStore(seed, Path(self._tmp.name) / f"{self.sc.name}-fresh-{who}.json")
+
+    def outcome(self, attacker_has: str, stolen_wei: int, kept_wei: int, owner_control: str,
+                expected: str, note: str = "") -> None:
+        """Record the scenario's result (amount stolen/kept, who controls the wallet)."""
+        from ..results import Outcome
+        self.rec.outcomes.append(Outcome(self.rec.run_id, self.sc.name, self.sc.wallet, attacker_has,
+                                         stolen_wei / ETHER, kept_wei / ETHER, owner_control, expected, note))
+
     @property
     def safe_address(self) -> str:
         """A fresh, empty address the owner recovers funds to (Anvil account 5)."""
@@ -115,4 +132,4 @@ class Context:
 
 
 # Register scenarios (import order = run order).
-from . import part_a, qday_baseline, qday_hybrid, race_baseline, migration # noqa: E402,F401
+from . import part_a, qday_baseline, qday_hybrid, race_baseline, migration, attacks  # noqa: E402,F401

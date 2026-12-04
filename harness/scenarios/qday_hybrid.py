@@ -7,7 +7,7 @@ DIGEST_SIG = "digest(address,uint256,bytes32)(bytes32)"
 WITHDRAW_SIG = "withdraw(address,uint256,bytes32,bytes,bytes32[256],bytes32[2][256])"
 
 
-@scenario("qday_hybrid", "Hybrid", "Owner withdraws with ECDSA+Lamport; Q-day attacker with ECDSA only fails")
+@scenario("partB_ecdsa_hybrid", "Hybrid", "Owner withdraws with ECDSA+Lamport; Q-day attacker with ECDSA only fails")
 def run(ctx: Context) -> None:
     c, owner, bob = ctx.chain, ctx.owner, ctx.bob
     pq = ctx.owner_pq()
@@ -51,3 +51,5 @@ def run(ctx: Context) -> None:
     ctx.check(row.revert_reason == "BadPQSignature", f"expected BadPQSignature, got {row.revert_reason!r}")
 
     ctx.check(c.balance(wallet.address) == 9 * ETHER, "hybrid wallet should keep the remaining 9 ETH")
+    ctx.outcome("ECDSA", 0, c.balance(wallet.address), "kept", "safe",
+                "kept = 9 ETH because the owner had already paid bob 1 ETH")

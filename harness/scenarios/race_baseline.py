@@ -10,7 +10,7 @@ from ..contracts import Contract
 from . import ETHER, Context, scenario
 
 
-@scenario("race_baseline", "Baseline", "Owner and Q-day attacker in one block; higher tip wins",
+@scenario("partC_race_baseline", "Baseline", "Owner and Q-day attacker in one block; higher tip wins",
           no_mining=True)
 def run(ctx: Context) -> None:
     c, owner, bob = ctx.chain, ctx.owner, ctx.bob
@@ -37,3 +37,5 @@ def run(ctx: Context) -> None:
     ctx.check(att.tx_index < own.tx_index, "higher tip should be ordered first")
     ctx.check(att.success and not own.success, "attacker should win, owner's tx should fail")
     ctx.check(own.revert_reason == "BadSignature", f"owner should fail on stale nonce, got {own.revert_reason!r}")
+    ctx.outcome("ECDSA", 10 * ETHER if att.success else 0, c.balance(wallet.address),
+                "lost: front-run in the same block", "theft")

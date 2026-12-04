@@ -44,22 +44,28 @@ Every tx passed to `ctx.record(step, actor, tx_hash)` becomes a row:
 ## Scenarios
 
 Grouped by the test parts in our timeline (mapped from the proposal's Experiments section).
-Run a whole part with e.g. `python3 -m harness.run partA`.
+Run a whole part with e.g. `python3 -m harness.run partB`. Attack scenarios (B, C) also write
+`harness/results/<run id>-outcomes.csv`: one row per scenario with what the attacker held, ETH stolen,
+ETH kept, who controls the wallet, and whether theft was the expected result.
 
-| Part | Name | Wallet | Status |
-| --- | --- | --- | --- |
-| A basic | `partA_baseline` | Baseline | done: two withdrawals, nonce advances |
-| A basic | `partA_hybrid` | Hybrid | done: two ECDSA+Lamport withdrawals, key rotates 0→1→2, signer refuses reuse (A7) |
-| A basic | `partA_recovery` | Recovery | done: ECDSA withdraw uses no PQ key, freeze, withdraw refused (`WalletFrozen`), recover sweeps all |
-| A basic | `partA_timedelay` | TimeDelay | done: execute refused before delay (`TooEarly`), executes after; cancel in window; cancelAll |
-| B/C attack | `qday_baseline` | Baseline | done: stolen ECDSA key drains the wallet |
-| B/C attack | `qday_hybrid` | Hybrid | done: ECDSA-only attacker and Lamport replay both rejected |
-| B/C attack | `race_baseline` | Baseline | done: same-block race, higher tip wins (ordering template) |
-| B/C attack | recovery / time-delay Q-day | Recovery, TimeDelay | TODO: attacker withdraw vs owner freeze/recover race; attacker request vs owner cancel, before and after the deadline |
-| B/C attack | PQ-key-only / both keys | all | TODO: attacker holds only the recovery key, or both keys |
-| B/C attack | replay / modified / invalid / reused key | all | TODO (hybrid replay done) |
-| D migration | before Q-day / after Q-day / pre-registration | EOA → wallet | TODO: needs Marcus + Asya's migration scripts |
-| E cost | gas, tx size, signature size, signing time | all | partly: every row already records `gasUsed`; summary table TODO |
+**A, basic (no attacker):** `partA_baseline`, `partA_hybrid`, `partA_recovery`, `partA_timedelay`.
+
+**B, what the attacker holds** (`partB_*`) and **C, order and timing** (`partC_*`):
+
+| Attacker holds / situation | Baseline | Hybrid | Recovery | Time-delay |
+| --- | --- | --- | --- | --- |
+| ECDSA key | `partB_ecdsa_baseline`: theft | `partB_ecdsa_hybrid`: safe | `partB_ecdsa_recovery`: theft | `partB_ecdsa_timedelay`: safe (owner cancels) |
+| Lamport key only | n/a | `partB_pqonly_hybrid`: safe | `partB_pqonly_recovery`: theft | `partB_pqonly_timedelay`: no theft, funds stuck |
+| Both keys | (same as ECDSA) | `partB_both_hybrid`: theft | `partB_both_recovery`: theft | `partC_both_timedelay_*`: whoever uses the Lamport key first wins |
+| Same-block race | `partC_race_baseline`: theft | `partC_race_hybrid`: safe | `partC_race_recovery_*`: higher fee wins | n/a (queued) |
+| Cancel vs deadline | n/a | n/a | n/a | `partC_cancel_before_deadline`: safe, `partC_cancel_after_deadline`: theft |
+
+`partB_invalid_requests` checks replayed, modified, forged and reused-key requests on all four wallets.
+"Theft" rows are expected design weaknesses, not bugs: each scenario checks that its expected outcome happens.
+
+**D, migration** (`partD_*`, Asya): before Q-day, after Q-day with the attacker or owner first. Pre-registration: TODO.
+
+**E, cost:** every row records `gasUsed`; summary table TODO.
 
 ## Adding a scenario
 

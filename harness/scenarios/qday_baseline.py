@@ -4,7 +4,7 @@ from ..contracts import Contract
 from . import ETHER, Context, scenario
 
 
-@scenario("qday_baseline", "Baseline", "Owner withdraws normally, then a Q-day attacker drains the wallet")
+@scenario("partB_ecdsa_baseline", "Baseline", "Owner withdraws normally, then a Q-day attacker drains the wallet")
 def run(ctx: Context) -> None:
     c, owner, bob = ctx.chain, ctx.owner, ctx.bob
     wallet = Contract.deploy(c, ctx.deployer, "BaselineWallet", "constructor(address)", owner.address,
@@ -24,3 +24,5 @@ def run(ctx: Context) -> None:
     row = ctx.record("attacker withdraw all (stolen ECDSA)", "attacker", h)
     ctx.check(row.success, "attacker theft should succeed on baseline")
     ctx.check(c.balance(wallet.address) == 0, "baseline wallet should be empty after theft")
+    ctx.outcome("ECDSA", left, c.balance(wallet.address), "lost", "theft",
+                "the control: a stolen ECDSA key is full control")

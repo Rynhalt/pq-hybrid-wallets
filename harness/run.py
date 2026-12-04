@@ -65,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{'scenario':16} {'step':52} {'ok':>3} {'gasUsed':>9}  revert")
     for r in rec.rows:
         print(f"{r.scenario:16} {r.step[:52]:52} {'y' if r.success else 'n':>3} {r.gas_used:>9}  {r.revert_reason}")
+    if rec.outcomes:
+        print(f"\n{'scenario':34} {'attacker has':12} {'stolen':>7} {'kept':>6}  {'expected':8} owner control")
+        for o in rec.outcomes:
+            print(f"{o.scenario:34} {o.attacker_has:12} {o.stolen_eth:>7g} {o.kept_eth:>6g}  {o.expected:8} {o.owner_control}")
     path = rec.save()
     print(f"\n{len(selected) - failed}/{len(selected)} scenarios passed; results: {path}")
     return 1 if failed else 0
