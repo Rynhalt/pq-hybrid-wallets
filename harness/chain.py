@@ -146,11 +146,13 @@ class Chain:
     # ---------- transactions ----------
 
     def send(self, frm: Account, to: str | None, data: str = "0x", value: int = 0,
-             gas: int = 8_000_000, tip_gwei: float | None = None) -> str:
+             gas: int = 8_000_000, tip_gwei: float | None = None, nonce: int | None = None) -> str:
         """Submit a tx from an unlocked Anvil account; returns its hash (not mined yet
         if automine is off). `tip_gwei` sets the priority fee, which decides order
         within a block under --order fees (used for front-running scenarios)."""
         tx = {"from": frm.address, "data": data, "value": hex(value), "gas": hex(gas)}
+        if nonce is not None: #this is used for front-running scenarios, to control nonce of tx
+            tx["nonce"] = hex(nonce)
         if to:
             tx["to"] = to
         if tip_gwei is not None:
