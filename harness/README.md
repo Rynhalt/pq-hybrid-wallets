@@ -63,9 +63,16 @@ ETH kept, who controls the wallet, and whether theft was the expected result.
 `partB_invalid_requests` checks replayed, modified, forged and reused-key requests on all four wallets.
 "Theft" rows are expected design weaknesses, not bugs: each scenario checks that its expected outcome happens.
 
-**D, migration** (`partD_*`, Asya): before Q-day, after Q-day with the attacker or owner first. Pre-registration: TODO.
+**D, migration** (`partD_*`, Asya): moving funds from an ECDSA-only account (EOA) into a hybrid wallet.
+`partD_before_qday_hybrid` migrates before Q-day (pre-registration: the wallet's first Lamport commitment is set at deploy) and is safe.
+After Q-day it becomes a race on the EOA's nonce: `partD_after_qday_attacker_first` (attacker's higher-fee tx with the same nonce replaces the migration)
+and `partD_after_qday_owner_first` (migration confirms first; the attacker's tx is rejected as "nonce too low").
+Only the hybrid wallet is tested as the destination: the risky step is the funds leaving the EOA, which is the same for any wallet.
 
-**E, cost:** every row records `gasUsed`; summary table TODO.
+**E, cost:** `python3 -m harness.cost` runs the Part A scenarios plus the migration deposit and writes
+`results/<run>-costs.csv` (gasUsed, ratio to the baseline withdraw, calldata bytes, signature + public-key bytes per action)
+and `results/<run>-signer.csv` (Python signer timing: Lamport keygen, sign, off-chain verify; median of 20).
+Every per-tx row in `<run>.csv` also records `gas_used` and `calldata_bytes`.
 
 ## Adding a scenario
 

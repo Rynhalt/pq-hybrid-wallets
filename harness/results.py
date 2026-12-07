@@ -32,6 +32,7 @@ class Row:
     gas_used: int
     block: int
     tx_index: int  # position inside the block (ordering experiments)
+    calldata_bytes: int = 0  # size of the tx input data (Part E: tx size)
     revert_reason: str = ""
     note: str = ""
 
@@ -61,10 +62,12 @@ class Recorder:
         """Record a mined transaction from its receipt."""
         r = chain.receipt(tx_hash)
         ok = r["status"] == "0x1"
+        tx = chain.rpc("eth_getTransactionByHash", tx_hash)
         row = Row(
             run_id=self.run_id, scenario=scenario, wallet=wallet, step=step, actor=actor,
             tx_hash=tx_hash, success=ok, gas_used=int(r["gasUsed"], 16),
             block=int(r["blockNumber"], 16), tx_index=int(r["transactionIndex"], 16),
+            calldata_bytes=(len(tx["input"]) - 2) // 2,
             revert_reason="" if ok else chain.revert_reason(tx_hash), note=note,
         )
         self.rows.append(row)
