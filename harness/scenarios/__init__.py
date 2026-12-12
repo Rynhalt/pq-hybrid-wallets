@@ -132,4 +132,4 @@ class Context:
 
 
 # Register scenarios (import order = run order).
-from . import part_a, qday_baseline, qday_hybrid, race_baseline, migration, attacks  # noqa: E402,F401
+from . import part_a, qday_baseline, qday_hybrid, race_baseline, migration, attacks, stuck_resend  # noqa: E402,F401
