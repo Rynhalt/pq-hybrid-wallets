@@ -74,6 +74,11 @@ Only the hybrid wallet is tested as the destination: the risky step is the funds
 and `results/<run>-signer.csv` (Python signer timing: Lamport keygen, sign, off-chain verify; median of 20).
 Every per-tx row in `<run>.csv` also records `gas_used` and `calldata_bytes`.
 
+**Stuck wallet** (`stuck_resend_hybrid`): a withdrawal with valid ECDSA + Lamport signatures reverts because the wallet is short of funds.
+The revert also undoes the nonce bump and key rotation, so the wallet still expects key 0 while the signer refuses to reuse it.
+The fix needs no contract change: top up the wallet and resend the identical transaction. The digest is unchanged, so the old
+signatures stay valid and no new Lamport secrets are revealed (the amount and recipient cannot change).
+
 ## Adding a scenario
 
 1. Create `scenarios/<name>.py` with a function decorated `@scenario("<name>", "<Wallet>", "<description>")`.
