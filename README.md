@@ -15,16 +15,30 @@ Q-day.
 | --- | --- | --- |
 | `src/` | Solidity wallets and the hash-based verifier | Marcus (wallets), Asya (verifier) |
 | `test/` | Foundry tests; `test/vectors/` holds shared test vectors (JSON) | everyone |
-| `script/` | Deployment and migration scripts (`forge script`) | Marcus + Asya |
+| `script/` | Example deployment script (`forge script`) | Marcus |
 | `signer/` | Python off-chain signer (key generation, signing, used-key tracking) | HsiangEn |
-| `harness/` | Attack scenarios, transaction ordering on Anvil, gas collection | HsiangEn |
-| `docs/` | Digest spec, threat model, findings | everyone |
+| `harness/` | Attack, race, migration and cost scenarios on Anvil; see [harness/README.md](harness/README.md) | HsiangEn (migration: Asya) |
 
 ## Setup
 
 1. Install Foundry: `curl -L https://foundry.paradigm.xyz | bash`, open a new terminal, then `foundryup`.
-2. Install dependencies (from the repo root): `forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts`
-3. Build and test: `forge build` then `forge test -vv`
+2. Clone with dependencies: `git clone --recurse-submodules <repo-url>`
+   (already cloned? run `git submodule update --init --recursive`).
+3. Python 3.9+ (standard library only, nothing to install).
+4. Build and test: `forge build` then `forge test -vv`
+
+## Reproducing results
+
+From the repo root (`anvil` must be on your PATH; the harness starts its own chains):
+
+| Command | What it checks | Expected |
+| --- | --- | --- |
+| `forge test` | Wallets, verifier, shared test vectors | 87 tests pass |
+| `python3 -m unittest discover -s signer` | Python signer, incl. key-reuse refusal | 12 tests pass |
+| `python3 -m harness.run` | Parts A–D: normal use, Q-day attacks, races, migration, stuck wallet | 26/26 scenarios pass |
+| `python3 -m harness.cost` | Part E: gas, transaction size, signature size, signing time | cost tables printed |
+
+Results are written as CSV files to `harness/results/`. [harness/README.md](harness/README.md) explains every scenario.
 
 ## Everyday commands
 
@@ -40,5 +54,4 @@ Q-day.
 ## Rules
 
 - **Never commit real private keys.** Tests use hard-coded test keys; scripts read `PRIVATE_KEY` from your environment. Anvil's printed keys are public and only safe on a local chain.
-- All signed messages follow `docs/digest-spec.md`. Change it only with group agreement.
-- Credit any reused code (e.g. poqeth, SPHINCS-) in comments and in the report.
+- Signed messages are defined by each wallet's `digest()` function; the Lamport key and signature format is in [signer/README.md](signer/README.md).
